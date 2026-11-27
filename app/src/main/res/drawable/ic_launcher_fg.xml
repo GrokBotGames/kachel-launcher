@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Adaptive-Icon Safe Zone ca. 33–75 -->
+    <path
+        android:fillColor="#00ABA9"
+        android:pathData="M33,33h18v18h-18z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M53,33h22v18h-22z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,53h18v22h-18z" />
+    <path
+        android:fillColor="#2D7D9A"
+        android:pathData="M53,53h10v10h-10z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,53h10v22h-10z" />
+    <path
+        android:fillColor="#A4C400"
+        android:pathData="M53,65h10v10h-10z" />
+</vector>
