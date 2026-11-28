@@ -54,8 +54,10 @@ class LiveTileRegistryTest {
         LiveTileRegistry.register(Dummy("photos", "Fotos"))
         LiveTileRegistry.register(Dummy("battery", "Akku"))
         LiveTileRegistry.register(Dummy("calendar", "Kalender"))
+        LiveTileRegistry.register(Dummy("grok", "Grok"))
         val allOn = LauncherSettings()
-        assertEquals(4, LiveTileRegistry.available(allOn).size)
+        assertEquals(5, LiveTileRegistry.available(allOn).size)
+        assertFalse(LiveTileRegistry.isEnabled("grok", LauncherSettings(featureGrok = false)))
         val noClock = LauncherSettings(featureClock = false, featurePhotos = false)
         val ids = LiveTileRegistry.available(noClock).map { it.spec.id }
         assertFalse("clock" in ids)

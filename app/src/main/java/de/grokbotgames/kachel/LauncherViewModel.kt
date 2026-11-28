@@ -18,11 +18,16 @@ import de.grokbotgames.kachel.data.TileKind
 import de.grokbotgames.kachel.data.TilePage
 import de.grokbotgames.kachel.data.TileSize
 import de.grokbotgames.kachel.data.WallpaperMode
+import de.grokbotgames.kachel.data.PinRules
 import de.grokbotgames.kachel.data.newId
 import de.grokbotgames.kachel.grid.GridPacker
+import de.grokbotgames.kachel.live.GrokLauncher
 import de.grokbotgames.kachel.live.LiveTileRegistry
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -38,6 +43,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     val apps: StateFlow<List<AppInfo>> = container.apps.apps
+
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     fun isDefaultHome(): Boolean {
         val ctx = getApplication<Application>()
@@ -58,6 +66,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun launchTile(tile: Tile) {
         if (tile.kind == TileKind.APP) {
             container.apps.launch(tile.packageName ?: return, tile.activityName)
+            return
+        }
+        if (tile.liveId == "grok") {
+            GrokLauncher.open(getApplication(), settings.value.grokUseSystemAssistant)
         }
     }
 
@@ -70,10 +82,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pinApp(app: AppInfo, pageId: String, size: TileSize = TileSize.S2x2) {
         if (!settings.value.featurePinFromList) return
+        if (PinRules.hasApp(layout.value, pageId, app.packageName, app.activityName)) {
+            _messages.tryEmit("Diese App ist auf dieser Seite schon angeheftet.")
+            return
+        }
         viewModelScope.launch {
             val s = settings.value
             container.layout.update { current ->
                 current.updatePage(pageId) { page ->
+                    if (PinRules.hasApp(page, app.packageName, app.activityName)) return@updatePage page
                     val tile = Tile(
                         id = newId(),
                         kind = TileKind.APP,
@@ -94,21 +111,26 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun addLiveTile(pageId: String, liveId: String, size: TileSize? = null, liveConfig: String? = null) {
         val provider = LiveTileRegistry.get(liveId) ?: return
         if (!LiveTileRegistry.isEnabled(liveId, settings.value)) return
+        if (PinRules.hasLive(layout.value, pageId, liveId)) {
+            _messages.tryEmit("Diese Live-Kachel ist auf dieser Seite schon vorhanden.")
+            return
+        }
         val sz = size ?: provider.spec.defaultSize
         viewModelScope.launch {
             val s = settings.value
             container.layout.update { current ->
                 current.updatePage(pageId) { page ->
+                    if (PinRules.hasLive(page, liveId)) return@updatePage page
                     val tile = Tile(
                         id = newId(),
                         kind = TileKind.LIVE,
                         liveId = liveId,
                         width = sz.w,
                         height = sz.h,
-                        colorArgb = s.accentArgb,
+                        colorArgb = if (liveId == "grok") 0xFF1A1A1AL else s.accentArgb,
                         useAppColor = false,
-                        alpha = s.defaultTileAlpha,
-                        showLabel = liveId != "clock",
+                        alpha = if (liveId == "grok") 0.92f else s.defaultTileAlpha,
+                        showLabel = liveId != "clock" && liveId != "grok",
                         customLabel = provider.spec.name,
                         liveConfig = liveConfig,
                     )

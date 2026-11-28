@@ -92,6 +92,8 @@ data class LauncherSettingsSnapshot(
     val featurePhotos: Boolean = true,
     val featureBattery: Boolean = true,
     val featureCalendar: Boolean = true,
+    val featureGrok: Boolean = true,
+    val grokUseSystemAssistant: Boolean = false,
     val featureSearch: Boolean = true,
     val featureLetterJump: Boolean = true,
     val featureMultiPages: Boolean = true,

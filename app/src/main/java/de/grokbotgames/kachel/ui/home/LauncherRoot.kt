@@ -71,6 +71,7 @@ fun LauncherRoot(vm: LauncherViewModel) {
     var pendingCalendarPage by remember { mutableStateOf<String?>(null) }
     var lastTilePageIndex by remember { mutableStateOf(0) }
     var editMode by remember { mutableStateOf(false) }
+    var stayOnPageKey by remember { mutableStateOf<String?>(null) }
 
     val pages = layout.pages
     val showExtraPages = settings.featureMultiPages
@@ -86,12 +87,38 @@ fun LauncherRoot(vm: LauncherViewModel) {
     val appListIndex = displayPages.size
     val pageCount = displayPages.size + 1
     val pagerState = rememberPagerState(initialPage = homePagerIndex, pageCount = { pageCount })
+    val appListKey = "__applist__"
 
-    LaunchedEffect(pagerState.currentPage, displayPages.size) {
-        val idx = pagerState.currentPage
+    fun keyForPagerIndex(index: Int): String? =
+        if (index == appListIndex) appListKey else displayPages.getOrNull(index)?.id
+
+    fun indexForPageKey(key: String?): Int {
+        if (key == null) return homePagerIndex
+        if (key == appListKey) return appListIndex
+        val found = displayPages.indexOfFirst { it.id == key }
+        return if (found >= 0) found else homePagerIndex
+    }
+
+    LaunchedEffect(pagerState.settledPage) {
+        stayOnPageKey = keyForPagerIndex(pagerState.settledPage)
+        val idx = pagerState.settledPage
         if (idx in displayPages.indices) {
             val page = displayPages[idx]
             lastTilePageIndex = visiblePages.indexOfFirst { it.id == page.id }.coerceAtLeast(0)
+        }
+    }
+
+    // Nach „Neue Seite“ die sichtbare Seite behalten (Indizes verschieben sich nach links).
+    LaunchedEffect(displayPages.map { it.id }, appListIndex) {
+        val target = indexForPageKey(stayOnPageKey)
+        if (pagerState.currentPage != target) {
+            pagerState.scrollToPage(target)
+        }
+    }
+
+    LaunchedEffect(vm) {
+        vm.messages.collect { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
 

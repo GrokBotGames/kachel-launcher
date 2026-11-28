@@ -21,3 +21,4 @@
 
 # Keep live-tile providers (registered by class)
 -keep class * implements de.grokbotgames.kachel.live.LiveTileProvider { *; }
+

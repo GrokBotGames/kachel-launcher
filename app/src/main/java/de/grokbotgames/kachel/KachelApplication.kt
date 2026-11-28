@@ -7,6 +7,7 @@ import de.grokbotgames.kachel.data.SettingsRepository
 import de.grokbotgames.kachel.live.BatteryLiveTile
 import de.grokbotgames.kachel.live.CalendarLiveTile
 import de.grokbotgames.kachel.live.ClockLiveTile
+import de.grokbotgames.kachel.live.GrokLiveTile
 import de.grokbotgames.kachel.live.LiveTileRegistry
 import de.grokbotgames.kachel.live.PhotosLiveTile
 
@@ -28,6 +29,7 @@ class KachelApplication : Application() {
             LiveTileRegistry.register(PhotosLiveTile())
             LiveTileRegistry.register(BatteryLiveTile())
             LiveTileRegistry.register(CalendarLiveTile())
+            LiveTileRegistry.register(GrokLiveTile())
         }
     }
 }

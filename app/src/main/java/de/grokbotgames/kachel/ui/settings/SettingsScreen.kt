@@ -91,7 +91,7 @@ fun SettingsScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xF2111111))
+            .background(Color(0xFF111111))
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -185,6 +185,15 @@ fun SettingsScreen(
         Toggle("Live-Kachel Kalender", settings.featureCalendar) {
             vm.updateSettings { s -> s.copy(featureCalendar = it) }
         }
+        Toggle("Live-Kachel Grok (Sprachmodus)", settings.featureGrok) {
+            vm.updateSettings { s -> s.copy(featureGrok = it) }
+        }
+        if (settings.featureGrok) {
+            Toggle("Grok-Kachel startet den Standard-Assistenten", settings.grokUseSystemAssistant) {
+                vm.updateSettings { s -> s.copy(grokUseSystemAssistant = it) }
+            }
+            Hint("Standard aus: versucht zuerst den Sprachmodus der Grok-App. Ist Grok nicht installiert, öffnet sich der Play Store. Wenn du den Schalter einschaltest, wird stattdessen der System-Assistent gestartet (ACTION_VOICE_COMMAND), z. B. falls Grok als Assistent gesetzt ist.")
+        }
         Toggle("Suche in der App-Liste", settings.featureSearch) {
             vm.updateSettings { s -> s.copy(featureSearch = it) }
         }
@@ -227,7 +236,7 @@ fun SettingsScreen(
         Action("Layout importieren") { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
 
         Section("Über / Sicherheit")
-        Text("Kachel Launcher  0.1.0", color = TileWhite, fontSize = 16.sp)
+        Text("Kachel Launcher  0.2.0", color = TileWhite, fontSize = 16.sp)
         Text("GrokBotGames  ·  Open Source", color = TileWhite.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(12.dp))
         Text(

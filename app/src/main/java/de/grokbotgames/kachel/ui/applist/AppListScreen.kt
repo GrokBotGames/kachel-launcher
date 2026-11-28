@@ -4,7 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -155,31 +157,42 @@ fun AppListScreen(
         }
 
         if (settings.featureLetterJump && query.isBlank() && letters.isNotEmpty()) {
-            Column(
+            BoxWithConstraints(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxHeight()
-                    .padding(top = 48.dp, bottom = 48.dp, end = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .padding(top = 48.dp, bottom = 80.dp, end = 2.dp),
             ) {
                 val rail = ('A'..'Z').toList() + '#'
-                rail.forEach { ch ->
-                    val enabled = ch in indexMap
-                    Text(
-                        text = ch.toString(),
-                        color = if (enabled) TileWhite else TileWhite.copy(alpha = 0.28f),
-                        fontSize = 11.sp,
-                        modifier = Modifier
-                            .padding(vertical = 0.dp)
-                            .then(
-                                if (enabled) Modifier.combinedClickable(
-                                    onClick = {
-                                        val target = indexMap[ch] ?: return@combinedClickable
-                                        scope.launch { listState.animateScrollToItem(target) }
-                                    },
-                                ) else Modifier,
-                            ),
-                    )
+                val tall = maxHeight >= 640.dp
+                val letterSize = when {
+                    maxHeight >= 800.dp -> 13.sp
+                    tall -> 12.sp
+                    else -> 11.sp
+                }
+                Column(
+                    Modifier.fillMaxHeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    rail.forEach { ch ->
+                        val enabled = ch in indexMap
+                        Text(
+                            text = ch.toString(),
+                            color = if (enabled) TileWhite else TileWhite.copy(alpha = 0.28f),
+                            fontSize = letterSize,
+                            modifier = Modifier
+                                .weight(1f, fill = true)
+                                .then(
+                                    if (enabled) Modifier.combinedClickable(
+                                        onClick = {
+                                            val target = indexMap[ch] ?: return@combinedClickable
+                                            scope.launch { listState.animateScrollToItem(target) }
+                                        },
+                                    ) else Modifier,
+                                ),
+                        )
+                    }
                 }
             }
         }

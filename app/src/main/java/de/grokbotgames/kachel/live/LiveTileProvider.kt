@@ -25,7 +25,7 @@ interface LiveTileProvider {
     val spec: LiveTileSpec
 
     @Composable
-    fun Content(tile: Tile, settings: LauncherSettings, modifier: Modifier = Modifier)
+    fun Content(tile: Tile, settings: LauncherSettings, modifier: Modifier)
 }
 
 object LiveTileRegistry {
@@ -45,6 +45,7 @@ object LiveTileRegistry {
             "photos" -> settings.featurePhotos
             "battery" -> settings.featureBattery
             "calendar" -> settings.featureCalendar
+            "grok" -> settings.featureGrok
             else -> true
         }
     }

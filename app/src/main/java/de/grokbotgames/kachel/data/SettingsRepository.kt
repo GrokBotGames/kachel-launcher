@@ -47,6 +47,8 @@ class SettingsRepository(private val context: Context) {
         featurePhotos = this[KEY_F_PHOTOS] ?: true,
         featureBattery = this[KEY_F_BATTERY] ?: true,
         featureCalendar = this[KEY_F_CALENDAR] ?: true,
+        featureGrok = this[KEY_F_GROK] ?: true,
+        grokUseSystemAssistant = this[KEY_GROK_ASSIST] ?: false,
         featureSearch = this[KEY_F_SEARCH] ?: true,
         featureLetterJump = this[KEY_F_JUMP] ?: true,
         featureMultiPages = this[KEY_F_PAGES] ?: true,
@@ -69,6 +71,8 @@ class SettingsRepository(private val context: Context) {
         this[KEY_F_PHOTOS] = s.featurePhotos
         this[KEY_F_BATTERY] = s.featureBattery
         this[KEY_F_CALENDAR] = s.featureCalendar
+        this[KEY_F_GROK] = s.featureGrok
+        this[KEY_GROK_ASSIST] = s.grokUseSystemAssistant
         this[KEY_F_SEARCH] = s.featureSearch
         this[KEY_F_JUMP] = s.featureLetterJump
         this[KEY_F_PAGES] = s.featureMultiPages
@@ -91,6 +95,8 @@ class SettingsRepository(private val context: Context) {
         val KEY_F_PHOTOS = booleanPreferencesKey("f_photos")
         val KEY_F_BATTERY = booleanPreferencesKey("f_battery")
         val KEY_F_CALENDAR = booleanPreferencesKey("f_calendar")
+        val KEY_F_GROK = booleanPreferencesKey("f_grok")
+        val KEY_GROK_ASSIST = booleanPreferencesKey("grok_assist")
         val KEY_F_SEARCH = booleanPreferencesKey("f_search")
         val KEY_F_JUMP = booleanPreferencesKey("f_jump")
         val KEY_F_PAGES = booleanPreferencesKey("f_pages")
